@@ -91,6 +91,7 @@ private final class NativeE2ETransactionTarget: DeliveryTextTarget {
     var currentChecks = 0
     var isCurrent: Bool { currentChecks += 1; return true }
     let supportsSelectionWrite = true
+    let isWebContentEditor = false
     var preparations = 0
     var restorations = 0
     var onPrepare: () -> Void = {}

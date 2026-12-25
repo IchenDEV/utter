@@ -211,6 +211,69 @@
 "remote_mic.discovery.connected_voice" = "System Bluetooth connection";
 "remote_mic.discovery.connected_hid" = "System Bluetooth connection (keyboard)";
 "remote_mic.discovery.scan" = "Bluetooth scan";
+"remote_key.title" = "Keep the voice key from opening Dictation";
+"remote_key.help" = "The remote's voice key also sends F5, which macOS treats as the Dictation key and answers by typing stray text such as \"I\". Utter turns off that one key on this remote only. Other keys and other keyboards are untouched, and the key comes back when you turn this off or quit Utter.";
+"remote_key.status" = "Status";
+"remote_key.state.off" = "Off";
+"remote_key.state.no_remote" = "Remote not connected";
+"remote_key.state.waiting" = "Getting ready…";
+"remote_key.state.active" = "Active";
+"remote_key.state.conflict" = "Conflict";
+"remote_key.detail.conflict" = "Another app keeps changing this key, so Utter stopped to avoid a tug of war. Quit that app or turn this off.";
+"remote_key.state.failed" = "Not applied";
+"remote_key.detail.failed" = "Utter could not change the key, so the voice key behaves as before. Reconnect the remote in System Settings → Bluetooth, or turn Dictation off in System Settings → Keyboard.";
+"remote_buttons.title" = "Remap remote buttons";
+"remote_buttons.help" = "Give the remote's keys other jobs: a shortcut, a media key, Show Desktop, switching apps or opening an app. Utter needs Input Monitoring to see which button you press. macOS asks once, when you turn this on, and nothing is asked before that.";
+"remote_buttons.needs_remap" = "Turn on “Keep the voice key from opening Dictation” first. Both settings change this remote's keys, and turning that one off also turns the button mapping off.";
+"remote_buttons.status" = "Status";
+"remote_buttons.state.off" = "Off";
+"remote_buttons.state.waiting" = "Waiting for the remote";
+"remote_buttons.state.needs_permission" = "Needs permission";
+"remote_buttons.state.needs_restart" = "Restart Utter";
+"remote_buttons.state.active" = "Active";
+"remote_buttons.state.conflict" = "Conflict";
+"remote_buttons.state.failed" = "Not applied";
+"remote_buttons.detail.ask" = "Utter needs Input Monitoring to see which button you press. Choose Allow, then confirm in the macOS dialog. Until then every key keeps its normal job.";
+"remote_buttons.detail.denied" = "Input Monitoring is off for Utter. Turn it on in System Settings → Privacy & Security → Input Monitoring. If it still does not work after allowing, restart Utter. Until then every key keeps its normal job.";
+"remote_buttons.detail.restart" = "Input Monitoring is allowed, but macOS has not applied it to this running copy of Utter. Restart Utter. Until then every key keeps its normal job.";
+"remote_buttons.detail.conflict" = "Another app keeps changing this remote's keys, so Utter stopped to avoid a tug of war. Quit that app or turn this off.";
+"remote_buttons.detail.failed" = "Utter could not change the keys, so they keep their normal job. Reconnect the remote in System Settings → Bluetooth.";
+"remote_buttons.allow" = "Allow Input Monitoring";
+"remote_buttons.open_settings" = "Open Input Monitoring Settings";
+"remote_buttons.grid.header" = "Buttons";
+"remote_buttons.notes" = "A button you map no longer does its own job. It triggers once per press and does not repeat while held. Volume buttons may still change the system volume while Utter handles them. Shortcuts and system actions are not sent while a password field has the keyboard. Show Desktop follows your macOS shortcut. The voice button is not listed here: it is handled by voice input.";
+"remote_buttons.trigger.single" = "Press";
+"remote_buttons.trigger.double" = "Double press";
+"remote_buttons.trigger.long" = "Long press";
+"remote_buttons.button.up" = "Up";
+"remote_buttons.button.down" = "Down";
+"remote_buttons.button.left" = "Left";
+"remote_buttons.button.right" = "Right";
+"remote_buttons.button.ok" = "OK";
+"remote_buttons.button.back" = "Back";
+"remote_buttons.button.home" = "Home";
+"remote_buttons.button.menu" = "Menu";
+"remote_buttons.button.tv" = "TV";
+"remote_buttons.button.volumeUp" = "Volume +";
+"remote_buttons.button.volumeDown" = "Volume −";
+"remote_buttons.action.native" = "Default";
+"remote_buttons.action.media" = "Media Keys";
+"remote_buttons.action.show_desktop" = "Show Desktop";
+"remote_buttons.action.app_switcher" = "App Switcher";
+"remote_buttons.action.shortcut" = "Keyboard Shortcut…";
+"remote_buttons.action.open_app" = "Open App…";
+"remote_buttons.action.app_missing" = "App not found";
+"remote_buttons.system.volumeUp" = "Volume Up";
+"remote_buttons.system.volumeDown" = "Volume Down";
+"remote_buttons.system.mute" = "Mute";
+"remote_buttons.system.playPause" = "Play / Pause";
+"remote_buttons.system.previous" = "Previous Track";
+"remote_buttons.system.next" = "Next Track";
+"remote_buttons.recorder.prompt" = "Press the shortcut…";
+"remote_buttons.recorder.hint" = "Press a key, with modifiers if you like. Esc cancels.";
+"remote_buttons.recorder.cancel" = "Cancel";
+"remote_buttons.restore_defaults" = "Restore Defaults";
+"remote_buttons.pick_app" = "Choose an App";
 "remote_mic.decoder.standard" = "Standard";
 "remote_mic.decoder.low" = "Remote 2 / 2 Pro (low nibble first)";
 "remote_mic.capture.none" = "No recording yet";
@@ -262,6 +325,7 @@
 "model.family.qwen" = "Alibaba Qwen - Multilingual";
 "model.family.gemma" = "Google Gemma - Lightweight";
 "model.family.llama" = "Meta Llama - General Purpose";
+"model.family.edge0" = "Edge0 - On-device MoE";
 "model.family.remote" = "Remote";
 "model.espresso.description" = "Run a local Qwen3 safetensors model with the experimental ANE-LM runtime.";
 "model.espresso.no_bundle" = "No Qwen3 model selected";
@@ -356,11 +420,13 @@
 "engine.qwen3_short" = "Qwen";
 "engine.firered_short" = "FireRed";
 "engine.mega_short" = "Mega";
+"engine.audio8_short" = "Audio8";
 "engine.apple_speech" = "Apple Speech";
 "engine.volc_asr" = "Doubao ASR";
 "engine.qwen3_asr" = "Qwen3-ASR (Local)";
 "engine.firered_asr" = "FireRedASR2-AED (Local)";
 "engine.mega_asr" = "Mega-ASR (Local)";
+"engine.audio8_asr" = "Audio8-ASR (Local)";
 "screen_context_mode.ocr" = "OCR";
 "screen_context_mode.multimodal" = "Multimodal";
 "style.prompt.concise" = "Minimalist. Keep only core information, remove repetition and filler, break long sentences short.";
@@ -523,6 +589,17 @@
 "about.subtitle" = "Intelligent Voice Input";
 "about.body" = "On-device voice input powered by WhisperKit and MLX.\nSpeech recognition, smart formatting, and personal dictionary — all local.";
 "about.feedback" = "Feedback";
+"update.section" = "Updates";
+"update.check" = "Check for Updates…";
+"update.menu.available" = "Update Available — v%@";
+"update.menu.pending" = "Update Ready — Installs When Idle";
+"update.automatic" = "Check for updates automatically";
+"update.status.checking" = "Checking for updates…";
+"update.status.up_to_date" = "Utter is up to date.";
+"update.status.available" = "Version %@ is available.";
+"update.status.pending" = "Version %@ will install when Utter is idle.";
+"update.status.failed" = "The update check failed. Try again later.";
+"update.privacy" = "A check sends one request to GitHub for the update feed. No profile, identifier, or usage data is sent. Nothing installs until you choose Install Update.";
 
 /* ── Errors ── */
 "error.whisper_not_loaded" = "Whisper model not loaded: %@";
@@ -555,6 +632,7 @@
 
 /* ── Local ASR ── */
 "qwen_asr.config_hint" = "Qwen-compatible speech models run locally with Swift and MLX. Download a model once for offline recognition.";
+"audio8_asr.config_hint" = "Audio8-ASR runs locally with MLX and accepts up to 30 seconds of audio. Its CC BY-NC 4.0 license covers non-commercial use only.";
 "model.qwen3_asr_quality" = "Local ASR through MLX, ~4.1 GB";
 "model.confucius_r2t2" = "Local MLX speech recognition, ~2.5 GB";
 "model.confucius_license" = "Model license (Chinese)";
@@ -562,7 +640,16 @@
 "model.confucius_notice" = "Conversion notice";
 "model.firered_asr" = "Robust Chinese ASR, ~4.6 GB";
 "model.mega_asr" = "Noise-robust ASR (Qwen3-ASR + LoRA), ~2.0 GB";
+"model.audio8_asr" = "Local MLX ASR, ~664 MB — CC BY-NC 4.0, non-commercial use only";
+"model.audio8_license" = "Audio8 license (CC BY-NC 4.0)";
+"model.edge0_8b" = "Edge0 8B-A1B, 4-bit sparse MoE — ~4.6 GB from ModelScope. Download only; the Edge0 inference engine is not bundled yet.";
+"model.edge0_license" = "Edge0 model license (community license)";
+"model.edge0_download_only" = "Download only";
 "model.asr_incomplete" = "Only part of the model was downloaded. Select Resume to finish.";
+"error.audio8.noAudioInput" = "No audio input was provided to Audio8.";
+"error.audio8.notConfigured" = "The Audio8 model is not downloaded or its files are incomplete. Open Settings → Models to download it again.";
+"error.audio8.audioTooLong" = "Audio8 supports audio up to 30 seconds. Split the input and try again.";
+"error.audio8.emptyRecognitionResult" = "Audio8 returned an empty recognition result.";
 "error.llm_not_loaded" = "The model is stored locally but is not loaded into memory. Run the action again and Utter will retry.";
 "error.llm_not_downloaded" = "The model files have not been downloaded. Open Settings → Models and confirm the data usage first.";
 "error.espresso_not_loaded" = "The ANE model is not loaded. Select a valid local Qwen3 model in Settings → Models.";
@@ -585,6 +672,10 @@
 "mode.selection_edit" = "Edit selection";
 "settings.allow_clipboard_paste" = "Allow clipboard paste";
 "settings.allow_clipboard_paste_help" = "Use clipboard paste when direct text insertion is unavailable. Clipboard managers may record dictated text. When disabled, Utter offers an explicit copy instead.";
+"settings.allow_opaque_paste" = "Compatibility mode: paste into inputs Utter cannot inspect";
+"settings.allow_opaque_paste_help" = "For apps such as WeChat whose input box Utter cannot read. Utter pastes once and cannot confirm the result; the dictated text stays on the clipboard. Requires Allow clipboard paste.";
+"delivery.opaque_target" = "This app does not let Utter write into it directly. Copy the text, or turn on compatibility mode in Settings.";
+"delivery.compat_pasted" = "Pasted in compatibility mode. Utter cannot confirm the result.";
 "delivery.target_changed" = "The insertion target changed. Copy the text or start again.";
 "delivery.unconfirmed" = "Insertion could not be confirmed. The text is available to copy; it will not be inserted again automatically.";
 "delivery.unavailable" = "This field does not support direct editing.";
@@ -593,6 +684,7 @@
 "delivery.uncertain" = "Insertion unconfirmed";
 "delivery.notDelivered" = "Not inserted";
 "pipeline.mic_engine_failed" = "The microphone could not start. Check the selected input device.";
+"pipeline.mic_no_audio" = "The microphone is not delivering audio. Check the selected input device or whether another app is using it.";
 "capture.remote_unavailable" = "The remote microphone is unavailable.";
 
 "plugins.title" = "Plugins";
@@ -601,7 +693,7 @@
 "plugins.restart_required" = "Saved. Restart Utter to apply the plugin combination.";
 "plugins.saved" = "Saved. New sessions will use the updated configuration.";
 "plugins.reset_saved" = "Default configuration saved. The previous file was backed up. Restart Utter to apply it.";
-"plugins.recovery" = "The plugin combination could not start. Open Plugins in Settings to correct it or restore defaults.";
+"plugins.recovery" = "The plugin combination could not start. Open Integrations in Settings to correct it or restore defaults.";
 
 "common.save" = "Save";
 
@@ -737,6 +829,14 @@
 "ios.models.paused" = "Paused";
 "ios.models.resume" = "Resume";
 "ios.models.simulator_unsupported" = "MLX models need a real iPhone or iPad. The Simulator cannot run them.";
+
+"model.source.section" = "Model downloads";
+"model.source.title" = "Download source";
+"model.source.huggingface" = "Hugging Face (official)";
+"model.source.hf_mirror" = "HF-Mirror (China mirror)";
+"model.source.help" = "Changes apply to downloads started afterward. Active downloads keep their source.";
+"model.source.mirror_help" = "Public models download from hf-mirror.com. Saved Hugging Face credentials are not sent to the mirror.";
+"model.source.confirm" = "Download source: %@";
 
 "selection_edit.review" = "Review the selected text before applying";
 "selection_edit.title" = "Edit selection in %@";

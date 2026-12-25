@@ -22,8 +22,11 @@ final class NativeDesktopHost: NSObject, DesktopPresentationService, NSPopoverDe
     var settingsWindow: NSWindow?
     var onboardingWindow: NSWindow?
     var windowDelegate: DesktopWindowDelegate?
+    var settingsCommand: (item: NSMenuItem, target: AnyObject?, action: Selector?)?
     var subscriptions: Set<AnyCancellable> = []
     var hideTask: Task<Void, Never>?
+    /// How long an unconfirmed-insertion notice stays; a property so tests can shorten it.
+    var uncertainDwell: Duration = .seconds(8)
     var overlayVisible = false
     var restoreShown: UUID?
     var restoreDismissed: UUID?
@@ -67,6 +70,9 @@ final class NativeDesktopHost: NSObject, DesktopPresentationService, NSPopoverDe
         guard !closed, isCurrent() else { return }
         Loc.use(settings.uiLanguage)
         NSApplication.shared.setActivationPolicy(.accessory)
+        bindSettingsCommand()
+        NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+            .sink { [weak self] _ in self?.bindSettingsCommand() }.store(in: &subscriptions)
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem?.button?.target = self
         statusItem?.button?.action = #selector(togglePopover)
@@ -81,7 +87,10 @@ final class NativeDesktopHost: NSObject, DesktopPresentationService, NSPopoverDe
                 Loc.use(self.settings.uiLanguage)
                 self.state.project(self.state.snapshot)
                 self.refreshIcons()
-                self.settingsWindow?.title = SettingsWindowTitle.text(for: self.settings.uiLanguage)
+                if let window = self.settingsWindow,
+                   window.title != SettingsWindowTitle.text(for: self.settings.uiLanguage) {
+                    self.installSettingsContent(in: window)
+                }
             }
         }.store(in: &subscriptions)
         NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didActivateApplicationNotification)
@@ -107,14 +116,30 @@ final class NativeDesktopHost: NSObject, DesktopPresentationService, NSPopoverDe
         guard snapshot.phase != nil, snapshot.phase != .cancelled else { hideOverlay(); return }
         if snapshot.isBusy { closePopover(); restoreShown = nil }
         showOverlay()
-        if !snapshot.isBusy && !state.presentation.keepsVisible {
+        guard !snapshot.isBusy else { return }
+        if state.presentation.autoDismisses {
+            scheduleHide(after: uncertainDwell, for: snapshot.id)
+        } else if !state.presentation.keepsVisible {
             if state.offersRestore { outputsChanged(); return }
-            hideTask = Task { [weak self] in
-                do { try await Task.sleep(for: .seconds(1.5)) } catch { return }
-                guard let self, !self.closed, self.isCurrent(), self.state.snapshot.id == snapshot.id,
-                      !self.state.offersRestore else { return }
-                self.hideOverlay()
-            }
+            scheduleHide(after: .seconds(1.5), for: snapshot.id)
+        }
+    }
+
+    /// A menu bar click while the last insertion is still unconfirmed brings the notice back with the same dwell.
+    func reshowUnconfirmedNotice() {
+        guard state.phase == .uncertain else { return }
+        showOverlay()
+        scheduleHide(after: uncertainDwell, for: state.snapshot.id)
+    }
+
+    /// Only the session that scheduled the hide may end it; a newer session's overlay is never hidden by an older timer.
+    func scheduleHide(after delay: Duration, for sessionID: UUID?) {
+        hideTask?.cancel()
+        hideTask = Task { [weak self] in
+            do { try await Task.sleep(for: delay) } catch { return }
+            guard let self, !self.closed, self.isCurrent(), self.state.snapshot.id == sessionID,
+                  !self.state.offersRestore else { return }
+            self.hideOverlay()
         }
     }
 
@@ -127,7 +152,7 @@ final class NativeDesktopHost: NSObject, DesktopPresentationService, NSPopoverDe
     @objc func togglePopover() {
         guard !closed, isCurrent(), let button = statusItem?.button else { return }
         if popover.isShown { closePopover(); return }
-        if state.phase == .uncertain { showOverlay() }
+        reshowUnconfirmedNotice()
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         outsideClicks.start { [weak self] in self?.closePopover() }
     }
@@ -145,6 +170,7 @@ final class NativeDesktopHost: NSObject, DesktopPresentationService, NSPopoverDe
         if let outputObserver { outputs?.removeObserver(outputObserver) }
         executionObserver = nil; outputObserver = nil
         subscriptions.removeAll()
+        restoreSettingsCommand()
         hideOverlay(); closePopover()
         popover.contentViewController = nil
         settingsWindow?.close(); settingsWindow = nil

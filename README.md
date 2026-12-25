@@ -125,7 +125,58 @@ The public app is `Utter.app`. The Swift package product remains `OpenType` so e
 | Accessibility | Global hotkey, text insertion (clipboard + simulated ⌘V), and reading the focused field for context | Yes |
 | Speech Recognition | Apple on-device ASR engine | Only if using Apple Speech |
 | Screen Recording | OCR for screen context and Voice Command mode | Optional |
-| Network | Model downloads; remote LLM API calls | First run / remote LLM mode |
+| Input Monitoring | Only if you turn on **Settings → Remote → Remap remote buttons**: to see which button of the Xiaomi remote was pressed. Utter listens to that remote only. It is requested when you turn that setting on, never before | Optional |
+| Network | Model downloads; remote LLM API calls; daily update checks | First run / remote LLM mode |
+
+## Updates
+
+Utter checks for updates once a day; you can also check manually from **Settings → About** or the menu bar row ("Check for Updates…"). Automatic checks are on by default and can be turned off in the same place.
+
+A check fetches the release feed from GitHub over HTTPS and may follow GitHub CDN redirects. GitHub receives your IP address and Sparkle's User-Agent with the app and Sparkle versions. The check sends no audio, text, history, system profile, or persistent identifier. Sparkle verifies the feed's Ed25519 signature before showing an update. After you choose **Install Update**, it downloads the DMG and verifies it before extraction and installation.
+
+The first release that carries the updater has to be installed manually once. After that, updates apply in place and keep your permissions, settings and history.
+
+## Xiaomi Remote Voice Key
+
+The Xiaomi remote's voice key also sends F5, which macOS treats as the Dictation key and answers by typing stray text such as "I". While **Settings → Remote → Keep the voice key from opening Dictation** is on (the default), Utter turns off that one key on that remote only (Xiaomi RC003, vendor `0x2717`, product `0x32B8`). Other keys and other keyboards are untouched, no extra permission is needed, and the key comes back when you turn the setting off or quit Utter. The remote's own wireless-mic feature does not need to be on.
+
+If something looks wrong:
+
+- Turn the setting off, or run `defaults write com.opentype.voiceinput remoteKeyRemapEnabled -bool false` and relaunch Utter.
+- If Utter crashed and the voice key stays dead, reconnect the remote in System Settings → Bluetooth, or clear it by hand: `hidutil property --matching '{"VendorID":10007,"ProductID":12984}' --set '{"UserKeyMapping":[]}'`.
+- Without Utter, the workaround is System Settings → Keyboard → Dictation off.
+
+## Xiaomi Remote Button Mapping
+
+With **Settings → Remote → Remap remote buttons** on (off by default), each of the Xiaomi RC003's eleven keys (up, down, left, right, OK, back, home, menu, TV, volume up, volume down) can do something else on a press, a double press or a long press: a keyboard shortcut, a media key, Show Desktop, the app switcher, or opening an app. The voice key is not remappable. The setting needs **Keep the voice key from opening Dictation** above to be on.
+
+- **Permission.** Utter needs **Input Monitoring** to see which button was pressed. macOS asks once, when you turn the setting on; nothing is requested before that. Utter matches only that remote's device, so other keyboards are not listened to, and no key data leaves the Mac. If it still does not work after you allow it, restart Utter.
+- **Safety rule.** Utter turns a key off at the device level only while it can see that key's presses. Without the permission, or without the remote, every key keeps its normal job.
+- **Limits.** A mapped key triggers once per press and does not repeat while held. Keyboard shortcuts and system actions are not sent while a password field has the keyboard. Show Desktop follows your macOS shortcut. Volume buttons may still change the system volume while Utter handles them.
+
+If something looks wrong:
+
+- Turn the setting off, or run `defaults write com.opentype.voiceinput remoteButtonMappingEnabled -bool false` and relaunch Utter.
+- If Utter crashed and remote keys stay dead, reconnect the remote in System Settings → Bluetooth, or clear it by hand: `hidutil property --matching '{"VendorID":10007,"ProductID":12984}' --set '{"UserKeyMapping":[]}'` (this also clears the voice-key entry; relaunch Utter to set it again).
+- To withdraw the permission: System Settings → Privacy & Security → Input Monitoring → turn Utter off, or run `tccutil reset ListenEvent com.opentype.voiceinput`.
+
+## Troubleshooting
+
+### Dictated text does not appear in a browser or Electron app
+
+In Chromium-based apps (Electron apps such as Cursor, Chromium browsers such as Dia) macOS accepts a direct Accessibility write into a web page field and reports success, yet nothing appears. For those fields Utter pastes instead, so **Settings → General → Allow clipboard paste** must be on; the previous clipboard contents are restored after a confirmed paste. With it off, those fields receive no insertion and Utter offers an explicit copy.
+
+If Utter cannot confirm that the paste landed, the HUD says the insertion could not be confirmed and offers to copy the text. Utter never inserts it a second time on its own, so paste it yourself with ⌘V.
+
+Fields that do not expose Chromium's accessibility node (for example Safari and Firefox) are not covered and keep using the direct write.
+
+To return to the previous behavior without a new build, run `defaults write com.opentype.voiceinput deliveryWebEditorPasteDisabled -bool true`; undo it with `defaults delete com.opentype.voiceinput deliveryWebEditorPasteDisabled`. It applies to the next dictation; restart Utter if it does not.
+
+### Utter will not reopen after an update
+
+If the menu bar icon disappears during an update and opening Utter again does nothing, the previous copy never finished quitting and is still running, so the installer is waiting for it. Force-quit it once: in Activity Monitor select Utter and choose Force Quit, or run `pkill -9 -x Utter` in Terminal. The update then installs and Utter relaunches; if it does not, open Utter again.
+
+From 0.0.60 on, a quit that does not finish within 5 seconds ends on its own, and the system log (subsystem `com.opentype.voiceinput`, message starting `Shutdown exceeded`) names the part that held it up. Updating from an older version can still need the one force-quit above.
 
 ## Local Models
 

@@ -30,9 +30,10 @@ package enum PresentationPlugins {
     }
 
     package static func menu() -> PluginRegistration {
-        contribution(id: "presentation.menu", role: .menu) { context, _ in
-            { presentation in
-                AnyView(MenuBarView(onOpenSettings: presentation.openSettings,
+        contribution(id: "presentation.menu", role: .menu, requires: [UpdateServices.updater.optional]) { context, _ in
+            let update = try updateProjection(context)
+            return { presentation in
+                AnyView(MenuBarView(update: update, onOpenSettings: presentation.openSettings,
                     onApplyPendingReplacement: presentation.applyReplacement, onCopy: presentation.copy,
                     onQuit: { NSApp.terminate(nil) }))
             }
@@ -55,16 +56,23 @@ package enum PresentationPlugins {
     }
 
     static func contribution(id: String, role: PresentationRole, order: Int = 0, label: String = "", symbol: String = "",
-        requires: [ServiceRequirement] = [],
+        group: String? = nil, requires: [ServiceRequirement] = [],
         make: @escaping (PluginContext, [String: ConfigurationValue]) throws -> (PresentationContext) -> AnyView) -> PluginRegistration {
         PluginRegistration(descriptor: PluginDescriptor(id: id, requires: [PresentationServices.catalog.required] + requires)) { context, configuration in
             let view = try make(context, configuration)
             try context.require(PresentationServices.catalog).register(PresentationContribution(id: id, role: role,
-                order: order, label: label, symbol: symbol, view: { presentation in
+                order: order, label: label, symbol: symbol, group: group, view: { presentation in
                     guard context.isCurrent else { return AnyView(EmptyView()) }
                     return view(presentation)
                 }), scope: context.scope)
         }
+    }
+
+    static func updateProjection(_ context: PluginContext) throws -> UpdateProjection? {
+        guard let service = try context.optional(UpdateServices.updater) else { return nil }
+        let projection = UpdateProjection(service: service)
+        try context.scope.onDispose { projection.dispose() }
+        return projection
     }
 
     static let platformRequirements: [ServiceRequirement] = [RemoteMicServices.control.optional, MacServices.loginItem.optional,

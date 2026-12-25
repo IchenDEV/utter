@@ -125,7 +125,58 @@ swift test
 | 辅助功能 | 全局快捷键、文本写入（剪贴板 + 模拟 ⌘V）、读取当前输入框内容作为上下文 | 是 |
 | 语音识别 | Apple 语音识别引擎 | 使用 Apple Speech 时需要 |
 | 屏幕录制 | OCR 屏幕文字辅助纠错 + 语音指令模式 | 可选 |
-| 网络 | 下载模型；远程 LLM API 调用 | 首次运行 / 远程 LLM 模式 |
+| 输入监控 | 仅在开启 **设置 → 遥控器 → 重新分配遥控器按键** 时需要：用来知道小米遥控器的哪个键被按下。Utter 只监听这支遥控器。打开该开关时才会申请，之前不会 | 可选 |
+| 网络 | 下载模型；远程 LLM API 调用；每日检查更新 | 首次运行 / 远程 LLM 模式 |
+
+## 自动更新
+
+Utter 每天检查一次更新；也可以在 **设置 → 关于** 或菜单栏的「Check for Updates…」手动检查。自动检查默认开启，可在同一处关闭。
+
+检查会通过 HTTPS 获取 GitHub 上的发布 feed，并可能跟随 GitHub CDN 重定向。GitHub 会收到你的 IP 地址，以及包含 app 和 Sparkle 版本的 User-Agent。检查不发送音频、文本、历史、系统画像或持久标识符。Sparkle 先验证 feed 的 Ed25519 签名，再显示更新。只有你在更新弹窗中选择 **Install Update** 后，它才会下载 DMG，并在解包和安装前验证更新包。
+
+第一个带更新功能的版本需要手动安装一次；之后的版本会原地升级，权限、设置和历史都会保留。
+
+## 小米遥控器语音键
+
+小米遥控器的语音键还会发出 F5，macOS 把它当作系统听写键，并在输入框里打出多余的字（例如“I”）。**设置 → 遥控器 → 语音键不再打开系统听写** 开启时（默认开启），Utter 只在这支遥控器上关闭这一个键（小米 RC003，厂商 `0x2717`，产品 `0x32B8`）。其他按键和其他键盘不受影响，不需要额外权限；关闭此开关或退出 Utter 时按键会恢复。无需开启遥控器无线麦。
+
+遇到问题时：
+
+- 关闭该开关，或执行 `defaults write com.opentype.voiceinput remoteKeyRemapEnabled -bool false` 后重新打开 Utter。
+- 如果 Utter 崩溃后语音键没有反应，在系统设置 → 蓝牙中重新连接遥控器，或手动清除：`hidutil property --matching '{"VendorID":10007,"ProductID":12984}' --set '{"UserKeyMapping":[]}'`。
+- 不使用 Utter 时，可用系统设置 → 键盘 → 听写关闭作为替代办法。
+
+## 小米遥控器按键映射
+
+开启 **设置 → 遥控器 → 重新分配遥控器按键**（默认关闭）后，小米 RC003 的十一个按键（上、下、左、右、确认、返回、主页、菜单、电视、音量加、音量减）都可以在单击、双击或长按时改做别的事：键盘快捷键、媒体键、显示桌面、切换应用，或打开某个应用。语音键不能重新分配。此功能需要上面的 **语音键不再打开系统听写** 保持开启。
+
+- **权限。** Utter 需要 **输入监控** 权限才能知道按下了哪个键。macOS 只会在你打开该开关时询问一次，在此之前不会申请。Utter 只匹配这支遥控器的设备，不会监听其他键盘，也不会把按键数据发出这台 Mac。允许后如果仍然不生效，请重启 Utter。
+- **安全规则。** 只有在 Utter 能看到某个键的按下时，才会在设备层面关掉该键。没有权限或没有遥控器时，所有按键保持原有功能。
+- **限制。** 被映射的按键每次按下只触发一次，按住不会重复。密码输入框获得键盘时，不会发送键盘快捷键和系统动作。“显示桌面”遵循你的 macOS 快捷键设置。Utter 处理音量键时，系统音量仍可能变化。
+
+遇到问题时：
+
+- 关闭该开关，或执行 `defaults write com.opentype.voiceinput remoteButtonMappingEnabled -bool false` 后重新打开 Utter。
+- 如果 Utter 崩溃后遥控器按键没有反应，在系统设置 → 蓝牙中重新连接遥控器，或手动清除：`hidutil property --matching '{"VendorID":10007,"ProductID":12984}' --set '{"UserKeyMapping":[]}'`（这也会清掉语音键那一条，重新打开 Utter 会再次设置）。
+- 撤回权限：系统设置 → 隐私与安全性 → 输入监控 → 关闭 Utter，或执行 `tccutil reset ListenEvent com.opentype.voiceinput`。
+
+## 常见问题
+
+### 浏览器或 Electron 应用里听写的文字没有出现
+
+在基于 Chromium 的应用里(如 Cursor 这类 Electron 应用,以及 Dia 这类 Chromium 浏览器),系统会接受对网页输入框的辅助功能直接写入并报告成功,但页面上什么都不会出现。对这类输入框,Utter 改用粘贴,所以必须开启 **设置 → 通用 → 允许剪贴板粘贴**;确认粘贴成功后,原来的剪贴板内容会被恢复。关闭该选项时,这类输入框不会被写入,Utter 提供显式的复制。
+
+如果 Utter 无法确认粘贴是否生效,悬浮提示会说明无法确认写入,并提供复制文本。Utter 不会自行再写一次,请自己按 ⌘V 粘贴。
+
+没有暴露 Chromium 辅助功能节点的输入框(例如 Safari 和 Firefox)不在此范围内,仍使用直接写入。
+
+不重新安装就想回到之前的行为,可运行 `defaults write com.opentype.voiceinput deliveryWebEditorPasteDisabled -bool true`;恢复用 `defaults delete com.opentype.voiceinput deliveryWebEditorPasteDisabled`。对下一次听写生效;若没有生效,请重启 Utter。
+
+### 更新后 Utter 打不开
+
+如果更新过程中菜单栏图标消失,之后再点开 Utter 也没有反应,说明旧版本没有真正退出、还在后台运行,安装程序正在等它。强制退出一次即可:在活动监视器中选中 Utter 并选择强制退出,或在终端运行 `pkill -9 -x Utter`。随后更新会自动安装并重新打开 Utter;若没有打开,请再手动打开一次。
+
+从 0.0.60 起,退出超过 5 秒仍未完成时会自行结束,并在系统日志(subsystem `com.opentype.voiceinput`,以 `Shutdown exceeded` 开头的消息)中写明是哪个部分拖住了退出。从更旧的版本更新时,仍可能需要上面这一次强制退出。
 
 ## 本地模型
 

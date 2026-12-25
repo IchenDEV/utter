@@ -15,6 +15,7 @@ import UtterANE
 import UtterRemoteInference
 import UtterIngress
 import UtterPresentation
+import UtterUpdates
 
 @MainActor
 package enum BuiltinPlugins {
@@ -33,16 +34,16 @@ package enum BuiltinPlugins {
         ]
         let models = [ModelPlugins.artifacts(), ModelPlugins.resourceAccess(), ModelPlugins.files(),
                       ModelPlugins.speechProviders(), ModelPlugins.textProviders(), ModelPlugins.imageProviders(),
-                      MLXPlugins.modelDownloads(), ModelPlugins.catalog(), ModelPlugins.storage(), ModelPlugins.lifecycle()]
+                      MLXPlugins.modelDownloads(), Edge0Plugins.models(), ModelPlugins.catalog(), ModelPlugins.storage(), ModelPlugins.lifecycle()]
         let inference = [AppleSpeechPlugins.speech(), WhisperPlugins.speech(), RemoteInferencePlugins.speech(),
-                         MLXPlugins.qwenSpeech(), MLXPlugins.fireredSpeech(), MLXPlugins.megaSpeech(),
+                         MLXPlugins.qwenSpeech(), MLXPlugins.fireredSpeech(), MLXPlugins.megaSpeech(), MLXPlugins.audio8Speech(),
                          MLXPlugins.text(), MLXPlugins.image(), ANEPlugins.text(), RemoteInferencePlugins.text(), RemoteInferencePlugins.connection()]
         let processing = [ProcessingPlugins.preparation(), ProcessingPlugins.text(), ModePlugins.recipes(),
                           ModePlugins.direct(), ModePlugins.formatting(), ModePlugins.command(),
                           ModePlugins.translation(), ModePlugins.edit()]
         let platform = [RemoteMicPlugins.capture(), AudioPlugins.capture(), AudioPlugins.files(), AudioPlugins.speechEvidence(), AudioPlugins.devices(),
                         MacPlugins.target(), MacPlugins.output(), MacPlugins.screen(), MacPlugins.hotkeys(),
-                        MacPlugins.sounds(), MacPlugins.loginItem(), MacPlugins.correction()]
+                        MacPlugins.sounds(), MacPlugins.loginItem(), MacPlugins.correction(), UpdatePlugins.updater()]
         let session = [SessionPlugins.outputs(), SessionPlugins.voiceWorkflows(), SessionPlugins.execution(), SessionPlugins.api(), SessionPlugins.metrics()]
         let ingress = [IngressPlugins.hotkeySessions(), IngressPlugins.remoteSessions(), IngressPlugins.http(), IngressPlugins.xpc()]
         let presentation = [PresentationPlugins.catalog(), PresentationPlugins.icons(), PresentationPlugins.menu(),

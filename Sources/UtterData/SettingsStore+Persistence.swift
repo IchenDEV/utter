@@ -14,6 +14,13 @@ extension SettingsStore {
         defaults.set(values.microphoneID, forKey: Key.microphoneID.rawValue)
         defaults.set(values.remoteMicEnabled, forKey: Key.remoteMicEnabled.rawValue)
         defaults.set(values.remoteMicGainDB, forKey: Key.remoteMicGainDB.rawValue)
+        defaults.set(values.remoteKeyRemapEnabled, forKey: Key.remoteKeyRemapEnabled.rawValue)
+        defaults.set(values.remoteButtonMappingEnabled, forKey: Key.remoteButtonMappingEnabled.rawValue)
+        if values.remoteButtonProfile.isEmpty {
+            defaults.removeObject(forKey: Key.remoteButtonProfile.rawValue)
+        } else {
+            defaults.set(values.remoteButtonProfile.encoded(), forKey: Key.remoteButtonProfile.rawValue)
+        }
         defaults.set(values.audioGateSensitivity.rawValue, forKey: Key.audioGateSensitivity.rawValue)
         defaults.set(values.audioWeakSpeechSensitivity.rawValue, forKey: Key.audioWeakSpeechSensitivity.rawValue)
         defaults.set(values.outputMode.rawValue, forKey: Key.outputMode.rawValue)
@@ -21,6 +28,7 @@ extension SettingsStore {
         defaults.set(values.customStylePrompt, forKey: Key.customStylePrompt.rawValue)
         defaults.set(values.playSounds, forKey: Key.playSounds.rawValue)
         defaults.set(values.allowClipboardPaste, forKey: Key.allowClipboardPaste.rawValue)
+        defaults.set(values.allowOpaqueTargetPaste, forKey: Key.allowOpaqueTargetPaste.rawValue)
         defaults.set(values.enableStreamingRecognitionBeta, forKey: Key.enableStreamingRecognitionBeta.rawValue)
         defaults.set(values.inputLanguage.rawValue, forKey: Key.inputLanguage.rawValue)
         defaults.set(values.translationTargetLanguage.rawValue, forKey: Key.translationTargetLanguage.rawValue)
@@ -53,10 +61,12 @@ extension SettingsStore {
         defaults.set(values.preloadSpeechModelOnLaunch, forKey: Key.preloadSpeechModelOnLaunch.rawValue)
         defaults.set(values.preloadFormattingModelOnLaunch, forKey: Key.preloadFormattingModelOnLaunch.rawValue)
         defaults.set(values.modelStoragePath, forKey: Key.modelStoragePath.rawValue)
+        defaults.set(values.modelDownloadSource.rawValue, forKey: Key.modelDownloadSource.rawValue)
         defaults.set(values.localWhisperModelPaths, forKey: Key.localWhisperModelPaths.rawValue)
         defaults.set(values.localLLMModelPaths, forKey: Key.localLLMModelPaths.rawValue)
         defaults.set(values.developerInterfaceEnabled, forKey: Key.developerInterfaceEnabled.rawValue)
         defaults.set(values.developerHTTPPort, forKey: Key.developerHTTPPort.rawValue)
         defaults.set(values.developerHTTPToken, forKey: Key.developerHTTPToken.rawValue)
+        defaults.set(values.automaticUpdateChecks, forKey: Key.automaticUpdateChecks.rawValue)
     }
 }

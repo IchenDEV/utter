@@ -6,9 +6,10 @@ extension SettingsStore {
         case hotkeyAccessibilityPrompted
         case hotkeyType, translationHotkeyModifier, activationMode, tapInterval, speechEngine, whisperModel, llmModel
         case microphoneID, remoteMicEnabled, remoteMicGainDB, outputMode, languageStyle, customStylePrompt, playSounds
+        case remoteKeyRemapEnabled, remoteButtonMappingEnabled, remoteButtonProfile
         case audioGateSensitivity, audioWeakSpeechSensitivity
         case enableStreamingRecognitionBeta
-        case allowClipboardPaste
+        case allowClipboardPaste, allowOpaqueTargetPaste
         case inputLanguage, translationTargetLanguage
         case useScreenContext, screenContextMode, enableInstantInsert, hasCompletedOnboarding, uiLanguage, historyRetention
         case enableMemory, memoryWindowMinutes, enableCorrectionLearning, industryLexicon
@@ -20,7 +21,9 @@ extension SettingsStore {
         case qwenASRModel, qwenASRModelPath
         case preloadSpeechModelOnLaunch, preloadFormattingModelOnLaunch
         case modelStoragePath, localWhisperModelPaths, localLLMModelPaths
+        case modelDownloadSource
         case developerInterfaceEnabled, developerHTTPPort, developerHTTPToken
+        case automaticUpdateChecks
     }
 
     static func load(defaults: UserDefaults) -> SettingsValues {
@@ -64,6 +67,9 @@ extension SettingsStore {
         values.remoteMicGainDB = ud.object(forKey: Key.remoteMicGainDB.rawValue) == nil
             ? SettingsValues.defaultRemoteMicGainDB
             : min(24, max(0, ud.double(forKey: Key.remoteMicGainDB.rawValue)))
+        values.remoteKeyRemapEnabled = ud.object(forKey: Key.remoteKeyRemapEnabled.rawValue) as? Bool ?? true
+        values.remoteButtonMappingEnabled = ud.object(forKey: Key.remoteButtonMappingEnabled.rawValue) as? Bool ?? false
+        values.remoteButtonProfile = RemoteButtonProfile.decode(ud.data(forKey: Key.remoteButtonProfile.rawValue))
         values.audioGateSensitivity = AudioSensitivity(
             rawValue: ud.string(forKey: Key.audioGateSensitivity.rawValue) ?? ""
         ) ?? .standard
@@ -84,6 +90,7 @@ extension SettingsStore {
         }
         values.playSounds = ud.object(forKey: Key.playSounds.rawValue) as? Bool ?? true
         values.allowClipboardPaste = ud.object(forKey: Key.allowClipboardPaste.rawValue) as? Bool ?? true
+        values.allowOpaqueTargetPaste = ud.object(forKey: Key.allowOpaqueTargetPaste.rawValue) as? Bool ?? false
         values.enableStreamingRecognitionBeta = ud.object(forKey: Key.enableStreamingRecognitionBeta.rawValue) as? Bool ?? true
         values.inputLanguage = InputLanguage(rawValue: ud.string(forKey: Key.inputLanguage.rawValue) ?? "") ?? .chinese
         values.translationTargetLanguage = TranslationLanguage(
@@ -126,10 +133,12 @@ extension SettingsStore {
         values.preloadSpeechModelOnLaunch = ud.object(forKey: Key.preloadSpeechModelOnLaunch.rawValue) as? Bool ?? true
         values.preloadFormattingModelOnLaunch = ud.object(forKey: Key.preloadFormattingModelOnLaunch.rawValue) as? Bool ?? true
         values.modelStoragePath = ud.string(forKey: Key.modelStoragePath.rawValue) ?? DataLocations.models.path
+        values.modelDownloadSource = ModelDownloadSource(rawValue: ud.string(forKey: Key.modelDownloadSource.rawValue) ?? "") ?? .huggingFace
         values.localWhisperModelPaths = ud.dictionary(forKey: Key.localWhisperModelPaths.rawValue) as? [String: String] ?? [:]
         values.localLLMModelPaths = ud.dictionary(forKey: Key.localLLMModelPaths.rawValue) as? [String: String] ?? [:]
         values.developerInterfaceEnabled = ud.object(forKey: Key.developerInterfaceEnabled.rawValue) as? Bool ?? false
         values.developerHTTPPort = validDeveloperHTTPPort(ud.integer(forKey: Key.developerHTTPPort.rawValue))
+        values.automaticUpdateChecks = ud.object(forKey: Key.automaticUpdateChecks.rawValue) as? Bool ?? true
         if let savedToken = ud.string(forKey: Key.developerHTTPToken.rawValue), !savedToken.isEmpty {
             values.developerHTTPToken = savedToken
         } else {

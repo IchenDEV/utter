@@ -30,7 +30,9 @@ extension ModelCatalog {
         MLXModelArtifacts.speech.first(where: { $0.id == id })?.requiredFiles ?? ["config.json"]
     }
     nonisolated static func asrRepoContainsRequiredFiles(_ id: String, at directory: URL?) -> Bool {
-        ModelAssets.speechModelIsComplete(at: directory, requiredFiles: asrRequiredFiles(for: id))
+        guard let artifact = MLXModelArtifacts.speech.first(where: { $0.id == id }) else { return false }
+        return ModelAssets.speechModelIsComplete(at: directory, requiredFiles: artifact.requiredFiles)
+            && ASRModelRevisionMarker.matches(revision: artifact.revision, at: directory)
     }
     static var whisperDownloadBase: URL { ModelStorage.huggingFaceBase }
     static var asrDownloadBase: URL { whisperDownloadBase }
@@ -42,8 +44,8 @@ extension ModelCatalog {
         self.init(
             settings: .shared, log: UtterContracts.Log(service: TestDiagnostics.service), access: LocalModelAccessGate(),
             textDownloads: TextModelDownloadOperations(
-                download: { id, staging, progress in
-                    try await MLXModelDownloads.download(id, downloadBase: staging.downloadBase, cache: staging.hubCache, progress: progress)
+                download: { id, source, staging, progress in
+                    try await MLXModelDownloads.download(id, source: source, downloadBase: staging.downloadBase, cache: staging.hubCache, progress: progress)
                 }, validate: { try await MLXModelDownloads.validate($0) }
             ), artifacts: MLXModelArtifacts.text + MLXModelArtifacts.speech,
             speechDescriptors: { MLXModelArtifacts.speechDescriptors }, startupStorageRoot: startupStorageRoot, startupCleanup: startupCleanup

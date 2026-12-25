@@ -8,6 +8,9 @@
 # Usage:
 #   ./scripts/build-app.sh              # build .app + .dmg
 #   ./scripts/build-app.sh --app-only   # build .app only
+#   ./scripts/build-app.sh --updates --sign=IDENTITY
+#                                       # arm the in-app updater with the committed
+#                                       # Resources/UpdateInfo.plist (release builds only)
 #   ./scripts/build-app.sh --help       # show help
 #
 # Requirements:
@@ -27,6 +30,10 @@ BUNDLE_ID="com.opentype.voiceinput"
 CLI_HELPER_NAME="opentype-cli"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+# shellcheck source=scripts/embed-sparkle.sh
+source "${SCRIPT_DIR}/embed-sparkle.sh"
+# shellcheck source=scripts/update-options.sh
+source "${SCRIPT_DIR}/update-options.sh"
 
 # Shallow/tagless development checkouts use 0.0.0. Public release tags are
 # validated separately by release-version.sh and passed explicitly.
@@ -40,6 +47,9 @@ ICON_WORK_DIR="${PROJECT_DIR}/.build/AppIcon.work"
 OFFLINE_CACHE=""
 APP_ONLY=false
 SIGN_IDENTITY="${SIGN_IDENTITY:-}"
+UPDATES=false
+UPDATE_INFO=""
+ALLOW_LOOPBACK_FEED=false
 
 # ─── Parse arguments ────────────────────────────────────────────────────────────
 
@@ -54,8 +64,11 @@ for arg in "$@"; do
             ;;
         --dist-dir=*) DIST_DIR="${arg#*=}" ;;
         --offline-cache=*) OFFLINE_CACHE="${arg#*=}" ;;
+        --updates)   UPDATES=true ;;
+        --update-info=*) UPDATE_INFO="${arg#*=}" ;;
+        --allow-loopback-feed) ALLOW_LOOPBACK_FEED=true ;;
         --help|-h)
-            echo "Usage: $0 [--version=X.Y.Z] [--app-only] [--sign=IDENTITY] [--help]"
+            echo "Usage: $0 [--version=X.Y.Z] [--app-only] [--sign=IDENTITY] [--updates [--update-info=PLIST]] [--help]"
             echo ""
             echo "  --version=X.Y.Z    Set version (default: latest git tag, or \$VERSION env)"
             echo "  --app-only         Build .app bundle only, skip DMG creation"
@@ -64,6 +77,11 @@ for arg in "$@"; do
             echo "  --derived-data=PATH  Override Xcode and icon build directories"
             echo "  --dist-dir=PATH      Override the assembled artifact directory"
             echo "  --offline-cache=PATH Use prepared scratch/packagecache/config/security directories"
+            echo "  --updates          Arm the in-app updater with the committed"
+            echo "                     Resources/UpdateInfo.plist and a real signing identity."
+            echo "                     Override the template with --update-info=PLIST."
+            echo "                     Without --updates the app never checks for updates."
+            echo "  --allow-loopback-feed  Accept an http loopback feed (rehearsal builds only)"
             echo "  --help             Show this help"
             exit 0
             ;;
@@ -75,6 +93,17 @@ for arg in "$@"; do
 done
 
 BUILD_DIR="${DERIVED_DATA}/Build/Products/Release"
+validate_update_options
+
+if [ -z "$SIGN_IDENTITY" ]; then
+    for candidate in "Developer ID Application" "Apple Development" "Utter Signing" "OpenType Signing"; do
+        if security find-identity -v -p codesigning 2>/dev/null | grep -q "$candidate"; then
+            SIGN_IDENTITY="$candidate"
+            break
+        fi
+    done
+fi
+require_updater_identity
 APP_BUNDLE="${DIST_DIR}/${APP_NAME}.app"
 DMG_PATH="${DIST_DIR}/${APP_NAME}-${VERSION}.dmg"
 DMG_VOLUME_NAME="${APP_NAME} ${VERSION}"
@@ -145,6 +174,8 @@ cp "${PROJECT_DIR}/Resources/Info.plist" "${APP_BUNDLE}/Contents/"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${VERSION}" "${APP_BUNDLE}/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${VERSION}"           "${APP_BUNDLE}/Contents/Info.plist"
 
+merge_update_keys "${APP_BUNDLE}"
+
 # PkgInfo
 echo -n "APPL????" > "${APP_BUNDLE}/Contents/PkgInfo"
 
@@ -153,6 +184,9 @@ for bundle in "${BUILD_DIR}"/*.bundle; do
     [ -d "$bundle" ] || continue
     cp -R "$bundle" "${APP_BUNDLE}/Contents/Resources/"
 done
+
+# The executable links Sparkle, so the framework ships in every build; only --updates arms it.
+embed_sparkle "${APP_BUNDLE}" "$(find_sparkle_framework "${DERIVED_DATA}/SourcePackages/artifacts")"
 
 done_msg "App bundle assembled"
 
@@ -192,22 +226,20 @@ step "Code signing (hardened runtime + entitlements)…"
 
 ENTITLEMENTS="${PROJECT_DIR}/Resources/OpenType.entitlements"
 
-if [ -z "$SIGN_IDENTITY" ]; then
-    for candidate in "Developer ID Application" "Apple Development" "Utter Signing" "OpenType Signing"; do
-        if security find-identity -v -p codesigning 2>/dev/null | grep -q "$candidate"; then
-            SIGN_IDENTITY="$candidate"
-            break
-        fi
-    done
-fi
-
+# Pass 1 keeps the historical --deep flags for the helper and resource bundles. Pass 2 re-signs
+# Sparkle without entitlements. Pass 3 re-seals the app over the changed nested signatures.
 SIGN_FLAGS=(--force --deep --options runtime --entitlements "$ENTITLEMENTS")
+SEAL_FLAGS=(--force --options runtime --entitlements "$ENTITLEMENTS")
 
 if [ -n "$SIGN_IDENTITY" ] && [ "$SIGN_IDENTITY" != "-" ]; then
     codesign "${SIGN_FLAGS[@]}" --sign "$SIGN_IDENTITY" "${APP_BUNDLE}"
+    sign_sparkle "${APP_BUNDLE}" "$SIGN_IDENTITY"
+    codesign "${SEAL_FLAGS[@]}" --sign "$SIGN_IDENTITY" "${APP_BUNDLE}"
     done_msg "Signed with: $SIGN_IDENTITY (hardened runtime)"
 else
     codesign "${SIGN_FLAGS[@]}" --sign - "${APP_BUNDLE}"
+    sign_sparkle "${APP_BUNDLE}" -
+    codesign "${SEAL_FLAGS[@]}" --sign - "${APP_BUNDLE}"
     done_msg "Signed (ad-hoc, hardened runtime)"
     echo "  ⚠ Ad-hoc signing: first launch on other machines may require:"
     echo "    xattr -cr Utter.app"
@@ -215,10 +247,13 @@ fi
 
 # ─── Step 5: Create DMG ────────────────────────────────────────────────────────
 
+set_updater_verify_args
+
 if [ "$APP_ONLY" = true ]; then
     "${SCRIPT_DIR}/verify-release-artifact.sh" \
         --app "${APP_BUNDLE}" \
-        --version "${VERSION}"
+        --version "${VERSION}" \
+        ${VERIFY_UPDATER_ARGS[@]+"${VERIFY_UPDATER_ARGS[@]}"}
     echo ""
     echo "═══════════════════════════════════════════════════"
     echo "  Done!  ${APP_BUNDLE}"
@@ -268,7 +303,8 @@ done_msg "DMG created"
 "${SCRIPT_DIR}/verify-release-artifact.sh" \
     --app "${APP_BUNDLE}" \
     --dmg "${DMG_PATH}" \
-    --version "${VERSION}"
+    --version "${VERSION}" \
+    ${VERIFY_UPDATER_ARGS[@]+"${VERIFY_UPDATER_ARGS[@]}"}
 
 # ─── Summary ────────────────────────────────────────────────────────────────────
 

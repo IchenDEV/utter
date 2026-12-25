@@ -211,6 +211,69 @@
 "remote_mic.discovery.connected_voice" = "系统蓝牙连接";
 "remote_mic.discovery.connected_hid" = "系统蓝牙连接（键盘设备）";
 "remote_mic.discovery.scan" = "蓝牙扫描";
+"remote_key.title" = "语音键不再打开系统听写";
+"remote_key.help" = "遥控器的语音键还会发出 F5，macOS 把它当作系统听写键，并在输入框里打出多余的字。Utter 只在这支遥控器上关闭这一个键，其他按键和其他键盘不受影响；关闭此开关或退出 Utter 时，按键会自动恢复。";
+"remote_key.status" = "状态";
+"remote_key.state.off" = "已关闭";
+"remote_key.state.no_remote" = "遥控器未连接";
+"remote_key.state.waiting" = "正在准备…";
+"remote_key.state.active" = "已生效";
+"remote_key.state.conflict" = "有冲突";
+"remote_key.detail.conflict" = "另一个应用一直在改动这个按键，Utter 已停止以免互相覆盖。请退出该应用，或关闭此开关。";
+"remote_key.state.failed" = "未能生效";
+"remote_key.detail.failed" = "Utter 未能修改这个按键，语音键保持原样。可在系统设置 → 蓝牙中重新连接遥控器，或在系统设置 → 键盘中关闭听写。";
+"remote_buttons.title" = "重新分配遥控器按键";
+"remote_buttons.help" = "让遥控器的按键做别的事：快捷键、媒体键、显示桌面、切换应用或打开某个应用。Utter 需要“输入监控”权限才能知道你按了哪个键。macOS 只会在你打开此开关时询问一次，在此之前不会询问。";
+"remote_buttons.needs_remap" = "请先打开“语音键不再打开系统听写”。这两项设置都会改动这支遥控器的按键，关闭那一项时，按键重新分配也会一起关闭。";
+"remote_buttons.status" = "状态";
+"remote_buttons.state.off" = "已关闭";
+"remote_buttons.state.waiting" = "等待遥控器";
+"remote_buttons.state.needs_permission" = "需要授权";
+"remote_buttons.state.needs_restart" = "请重启 Utter";
+"remote_buttons.state.active" = "已生效";
+"remote_buttons.state.conflict" = "有冲突";
+"remote_buttons.state.failed" = "未能生效";
+"remote_buttons.detail.ask" = "Utter 需要“输入监控”权限才能知道你按了哪个键。请点“允许”，再在 macOS 弹出的对话框中确认。在此之前所有按键保持原有功能。";
+"remote_buttons.detail.denied" = "Utter 的“输入监控”权限已关闭。请在系统设置 → 隐私与安全性 → 输入监控中打开。允许后如果仍然不生效，请重启 Utter。在此之前所有按键保持原有功能。";
+"remote_buttons.detail.restart" = "已允许“输入监控”，但 macOS 还没有对这个正在运行的 Utter 生效。请重启 Utter。在此之前所有按键保持原有功能。";
+"remote_buttons.detail.conflict" = "另一个应用一直在改动这支遥控器的按键，Utter 已停止以免互相覆盖。请退出该应用，或关闭此开关。";
+"remote_buttons.detail.failed" = "Utter 未能修改这些按键，它们保持原有功能。可在系统设置 → 蓝牙中重新连接遥控器。";
+"remote_buttons.allow" = "允许输入监控";
+"remote_buttons.open_settings" = "打开输入监控设置";
+"remote_buttons.grid.header" = "按键";
+"remote_buttons.notes" = "被你重新分配的按键不再执行原有功能；每次按下只触发一次，按住不会重复触发。音量键在 Utter 处理时，系统音量仍可能变化。密码输入框获得键盘时，不会发送快捷键和系统动作。“显示桌面”遵循你的 macOS 快捷键设置。语音键不在这里：它由语音输入负责。";
+"remote_buttons.trigger.single" = "单击";
+"remote_buttons.trigger.double" = "双击";
+"remote_buttons.trigger.long" = "长按";
+"remote_buttons.button.up" = "上";
+"remote_buttons.button.down" = "下";
+"remote_buttons.button.left" = "左";
+"remote_buttons.button.right" = "右";
+"remote_buttons.button.ok" = "确认";
+"remote_buttons.button.back" = "返回";
+"remote_buttons.button.home" = "主页";
+"remote_buttons.button.menu" = "菜单";
+"remote_buttons.button.tv" = "电视";
+"remote_buttons.button.volumeUp" = "音量 +";
+"remote_buttons.button.volumeDown" = "音量 −";
+"remote_buttons.action.native" = "默认";
+"remote_buttons.action.media" = "媒体键";
+"remote_buttons.action.show_desktop" = "显示桌面";
+"remote_buttons.action.app_switcher" = "切换应用";
+"remote_buttons.action.shortcut" = "键盘快捷键…";
+"remote_buttons.action.open_app" = "打开应用…";
+"remote_buttons.action.app_missing" = "找不到应用";
+"remote_buttons.system.volumeUp" = "调高音量";
+"remote_buttons.system.volumeDown" = "调低音量";
+"remote_buttons.system.mute" = "静音";
+"remote_buttons.system.playPause" = "播放 / 暂停";
+"remote_buttons.system.previous" = "上一曲";
+"remote_buttons.system.next" = "下一曲";
+"remote_buttons.recorder.prompt" = "请按下快捷键…";
+"remote_buttons.recorder.hint" = "按下一个键，可以带修饰键。按 Esc 取消。";
+"remote_buttons.recorder.cancel" = "取消";
+"remote_buttons.restore_defaults" = "恢复默认";
+"remote_buttons.pick_app" = "选择应用";
 "remote_mic.decoder.standard" = "标准";
 "remote_mic.decoder.low" = "遥控器 2 / 2 Pro（低半字节在前）";
 "remote_mic.capture.none" = "尚无录音";
@@ -262,6 +325,7 @@
 "model.family.qwen" = "阿里通义千问 - 多语言";
 "model.family.gemma" = "Google Gemma - 轻量";
 "model.family.llama" = "Meta Llama - 通用";
+"model.family.edge0" = "Edge0 - 端侧 MoE";
 "model.family.remote" = "远程";
 "model.espresso.description" = "使用实验性的 ANE-LM 运行本地 Qwen3 safetensors 模型。";
 "model.espresso.no_bundle" = "尚未选择 Qwen3 模型";
@@ -356,11 +420,13 @@
 "engine.qwen3_short" = "Qwen";
 "engine.firered_short" = "FireRed";
 "engine.mega_short" = "Mega";
+"engine.audio8_short" = "Audio8";
 "engine.apple_speech" = "Apple 语音识别";
 "engine.volc_asr" = "豆包语音识别";
 "engine.qwen3_asr" = "Qwen3-ASR（本地）";
 "engine.firered_asr" = "FireRedASR2-AED（本地）";
 "engine.mega_asr" = "Mega-ASR（本地）";
+"engine.audio8_asr" = "Audio8-ASR（本地）";
 "screen_context_mode.ocr" = "OCR";
 "screen_context_mode.multimodal" = "多模态";
 "style.prompt.concise" = "极简。只保留核心信息，删掉修饰、重复和过渡，长句拆短。";
@@ -523,6 +589,17 @@
 "about.subtitle" = "智能语音输入";
 "about.body" = "基于 WhisperKit 与 MLX 的本地化语音输入方案。\n语音识别、智能整理、个人词库，全部在设备端完成。";
 "about.feedback" = "反馈";
+"update.section" = "更新";
+"update.check" = "检查更新…";
+"update.menu.available" = "有可用更新 — v%@";
+"update.menu.pending" = "更新就绪 — 空闲时安装";
+"update.automatic" = "自动检查更新";
+"update.status.checking" = "正在检查更新…";
+"update.status.up_to_date" = "Utter 已是最新版本。";
+"update.status.available" = "版本 %@ 可用。";
+"update.status.pending" = "版本 %@ 将在 Utter 空闲时安装。";
+"update.status.failed" = "检查更新失败，请稍后重试。";
+"update.privacy" = "检查更新只会向 GitHub 发送一次获取更新源的请求，不会发送用户资料、标识符或使用数据。只有在你选择“安装更新”后才会安装。";
 
 /* ── Errors ── */
 "error.whisper_not_loaded" = "Whisper 模型未加载: %@";
@@ -555,6 +632,7 @@
 
 /* ── 本地语音识别 ── */
 "qwen_asr.config_hint" = "兼容 Qwen 的语音模型使用 Swift 和 MLX 在本机运行。模型下载一次后即可离线识别。";
+"audio8_asr.config_hint" = "Audio8-ASR 使用 MLX 在本机运行，最长支持 30 秒音频。其 CC BY-NC 4.0 许可证仅允许非商业用途。";
 "model.qwen3_asr_quality" = "本地 MLX 语音识别，约 4.1 GB";
 "model.confucius_r2t2" = "本地 MLX 语音识别，约 2.5 GB";
 "model.confucius_license" = "模型许可协议（中文）";
@@ -562,7 +640,16 @@
 "model.confucius_notice" = "转换声明";
 "model.firered_asr" = "强鲁棒中文 ASR，约 4.6 GB";
 "model.mega_asr" = "抗噪 ASR（Qwen3-ASR + LoRA），约 2.0 GB";
+"model.audio8_asr" = "本地 MLX 语音识别，约 664 MB — CC BY-NC 4.0，仅限非商业用途";
+"model.audio8_license" = "Audio8 许可证（CC BY-NC 4.0）";
+"model.edge0_8b" = "Edge0 8B-A1B，4-bit 稀疏 MoE，约 4.6 GB（ModelScope 下载）。当前仅支持下载；Edge0 推理引擎尚未内置。";
+"model.edge0_license" = "Edge0 模型许可证（社区许可）";
+"model.edge0_download_only" = "仅下载";
 "model.asr_incomplete" = "模型只下载了一部分。点击“继续下载”即可接着完成";
+"error.audio8.noAudioInput" = "没有音频输入提供给 Audio8。";
+"error.audio8.notConfigured" = "Audio8 模型尚未下载或文件不完整。请前往设置 → 模型重新下载。";
+"error.audio8.audioTooLong" = "Audio8 最长支持 30 秒音频。请拆分后重试。";
+"error.audio8.emptyRecognitionResult" = "Audio8 返回了空白识别结果。";
 "error.llm_not_loaded" = "模型文件已在本地，但当前尚未加载到内存。请重新执行；Utter 会再次尝试加载";
 "error.llm_not_downloaded" = "模型文件尚未下载。请前往 设置 → 模型，确认流量后下载";
 "error.espresso_not_loaded" = "ANE 模型尚未加载。请在“设置 → 模型”中选择有效的本地 Qwen3 模型。";
@@ -585,6 +672,10 @@
 "mode.selection_edit" = "编辑选中文本";
 "settings.allow_clipboard_paste" = "允许剪贴板粘贴";
 "settings.allow_clipboard_paste_help" = "无法直接写入时使用剪贴板粘贴。剪贴板管理器可能记录口述内容。关闭后，Utter 提供显式复制。";
+"settings.allow_opaque_paste" = "兼容模式：向无法检查的输入框粘贴";
+"settings.allow_opaque_paste_help" = "用于微信等 Utter 读不到内容的输入框。Utter 只粘贴一次，无法确认是否成功，口述文本会留在剪贴板里。需要先开启“允许剪贴板粘贴”。";
+"delivery.opaque_target" = "此应用不允许 Utter 直接写入。可以复制文本，或在设置里开启兼容模式。";
+"delivery.compat_pasted" = "已按兼容模式粘贴，Utter 无法确认结果。";
 "delivery.target_changed" = "写入目标已变化。可以复制文本，或重新开始。";
 "delivery.unconfirmed" = "无法确认是否已写入。可以复制文本，Utter 不会自动再次写入。";
 "delivery.unavailable" = "此输入框不支持直接编辑。";
@@ -593,6 +684,7 @@
 "delivery.uncertain" = "无法确认写入";
 "delivery.notDelivered" = "未写入";
 "pipeline.mic_engine_failed" = "麦克风无法启动，请检查所选输入设备。";
+"pipeline.mic_no_audio" = "麦克风没有输出音频，请检查所选输入设备，或确认没有被其他应用占用。";
 "capture.remote_unavailable" = "远程麦克风不可用。";
 
 "plugins.title" = "插件组合";
@@ -601,7 +693,7 @@
 "plugins.restart_required" = "已保存，请重启 Utter 应用插件组合。";
 "plugins.saved" = "已保存，新会话将使用更新后的配置。";
 "plugins.reset_saved" = "已保存默认配置并备份原文件，请重启 Utter 生效。";
-"plugins.recovery" = "插件组合无法启动，请在设置的插件组合页修正配置或恢复默认。";
+"plugins.recovery" = "插件组合无法启动，请在设置的集成页修正配置或恢复默认。";
 
 "common.save" = "保存";
 
@@ -737,6 +829,14 @@
 "ios.models.paused" = "已暂停";
 "ios.models.resume" = "继续下载";
 "ios.models.simulator_unsupported" = "MLX 模型需要真实的 iPhone 或 iPad，模拟器无法运行。";
+
+"model.source.section" = "模型下载";
+"model.source.title" = "下载源";
+"model.source.huggingface" = "Hugging Face（官网）";
+"model.source.hf_mirror" = "HF-Mirror（国内镜像）";
+"model.source.help" = "更改仅影响之后开始的下载，进行中的下载继续使用原来源。";
+"model.source.mirror_help" = "公开模型将从 hf-mirror.com 下载，不向镜像发送已保存的 Hugging Face 凭证。";
+"model.source.confirm" = "下载源：%@";
 
 "selection_edit.review" = "请审阅选区修改后再应用";
 "selection_edit.title" = "在 %@ 中修改选中文本";

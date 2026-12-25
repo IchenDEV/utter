@@ -27,6 +27,9 @@ package struct SettingsValues: Equatable, Sendable {
     package var microphoneID: String? = nil
     package var remoteMicEnabled: Bool = false
     package var remoteMicGainDB: Double = Self.defaultRemoteMicGainDB
+    package var remoteKeyRemapEnabled: Bool = true
+    package var remoteButtonMappingEnabled: Bool = false
+    package var remoteButtonProfile = RemoteButtonProfile()
     package var audioGateSensitivity: AudioSensitivity = .standard
     package var audioWeakSpeechSensitivity: AudioSensitivity = .standard
     package var outputMode: OutputMode = .processed
@@ -34,6 +37,7 @@ package struct SettingsValues: Equatable, Sendable {
     package var customStylePrompt: String = LanguageStyle.custom.defaultPrompt
     package var playSounds: Bool = true
     package var allowClipboardPaste: Bool = true
+    package var allowOpaqueTargetPaste: Bool = false
     package var enableStreamingRecognitionBeta: Bool = true
     package var inputLanguage: InputLanguage = .chinese
     package var translationTargetLanguage: TranslationLanguage = .english
@@ -66,11 +70,13 @@ package struct SettingsValues: Equatable, Sendable {
     package var preloadSpeechModelOnLaunch: Bool = true
     package var preloadFormattingModelOnLaunch: Bool = true
     package var modelStoragePath: String = DataLocations.models.path
+    package var modelDownloadSource: ModelDownloadSource = .huggingFace
     package var localWhisperModelPaths: [String: String] = [:]
     package var localLLMModelPaths: [String: String] = [:]
     package var developerInterfaceEnabled: Bool = false
     package var developerHTTPPort: Int = 38_765
     package var developerHTTPToken: String = ""
+    package var automaticUpdateChecks: Bool = true
 
     package init() {}
 
